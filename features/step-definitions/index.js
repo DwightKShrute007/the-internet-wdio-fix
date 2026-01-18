@@ -15,10 +15,13 @@ When(/^I click the (.+) link$/, async function (page) {
   await index.click(page);
 });
 
-Then("I should be driected to the selected page", async function () {
-  const html = await $("*").getHTML();
-  console.log(html);
-  expect(html).toMatch(new RegExp(`/h3.+${this.page}.+h3/`, "gm"));
-  // const header = await $("h3");
-  // expect(header).toHaveTextContaining(this.page);
+Then("I should be directed to the selected page", async function () {
+  const expectedPath = index.paths[this.page];
+  await browser.waitUntil(
+    async () => (await browser.getUrl()).includes(`/${expectedPath}`),
+    {
+      timeout: 5000,
+      timeoutMsg: `Did not navigate to /${expectedPath}`,
+    },
+  );
 });

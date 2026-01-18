@@ -9,6 +9,14 @@ When(/^I login with (\w+) and (.+)$/, async (username, password) => {
 });
 
 Then(/^I should see a flash message saying (.*)$/, async (message) => {
-  await expect(SecurePage.flashAlert).toBeExisting();
-  await expect(SecurePage.flashAlert).toHaveTextContaining(message);
+  const flash = SecurePage.flashAlert;
+  if (message.toLowerCase().includes("secure area")) {
+    await expect(browser).toHaveUrlContaining("/secure");
+    await flash.waitForDisplayed({ timeout: 5000 });
+    await expect(flash).toHaveTextContaining(message);
+  } else {
+    await expect(browser).toHaveUrlContaining("/login");
+    await flash.waitForDisplayed({ timeout: 5000 });
+    await expect(flash).toHaveTextContaining(message);
+  }
 });
